@@ -56,19 +56,19 @@
 
 (define (test-make-point)
   (let ((expected (cons 1 1)))
-    (assert (equal? (make-point 1 1) expected) "test-make-point")))
+    (assert (equal? (make-point 1 1) expected) "make-point")))
 
 
 (define (test-x-point)
   (let ((point (make-point 1 2))
         (expected 1))
-    (assert (= (x-point point) expected) "test-x-point")))
+    (assert (= (x-point point) expected) "x-point")))
 
 
 (define (test-y-point)
   (let ((point (make-point 1 2))
         (expected 2))
-    (assert (= (y-point point) expected) "test-y-point")))
+    (assert (= (y-point point) expected) "y-point")))
 
 
 (define (test-make-segment)
