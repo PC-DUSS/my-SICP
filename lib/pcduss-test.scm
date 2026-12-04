@@ -23,9 +23,9 @@
 
 (define (assert pred id-string)
   (cond ((not (id-unique? id-string))
-         (display (string-append "[ERROR] id-string: "
+         (display (string-append "[ERROR] id-string: <"
                                  id-string
-                                 " is not unique! Another failed assertion has"
+                                 "> is not unique! Another failed assertion has"
                                  " already used this id-string.\n"))
          (exit 1))
         (pred
