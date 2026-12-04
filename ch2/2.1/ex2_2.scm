@@ -13,9 +13,8 @@
 ;; Copyright 2026 Pierre C. Dussault. See LICENSE file for details.
 ;;
 ;; Code:
-(define INCLUDE_PATH "/home/pcduss/.local/lib/scheme/")
-;;(define INCLUDE_PATH "/usr/local/lib/scheme/")
-(load (string-append INCLUDE_PATH "pcduss-test.scm"))
+(define PROJ_ROOT "/home/pcduss/Documents/education/computer_science/books/my-SICP/")
+(load (string-append PROJ_ROOT "lib/pcduss-test.scm"))
 
 
 (define (make-point x y)
