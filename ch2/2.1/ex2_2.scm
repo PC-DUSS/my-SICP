@@ -8,15 +8,16 @@
 ;; point that is the average of the start-point and the end-point).
 ;;
 ;; Author: Pierre C. Dussault
-;; Date: 2026-12-07
+;; Date: 2026-12-04
 ;;
 ;; Copyright 2026 Pierre C. Dussault. See LICENSE file for details.
 ;;
 ;; Code:
+;; ====== DEPENDENCIES ======
 (define PROJ_ROOT "/home/pcduss/Documents/education/computer_science/books/my-SICP/")
 (load (string-append PROJ_ROOT "lib/pcduss-test.scm"))
 
-
+;; ====== PROCEDURES ======
 (define (make-point x y)
   (cons x y))
 
@@ -54,6 +55,16 @@
   (average-point (start-segment segment) (end-segment segment)))
 
 
+(define (print-points-demo)
+  ;; TODO
+  #f)
+
+
+(define (print-segments-demo)
+  ;; TODO
+  #f)
+
+;; ====== TESTS ======
 (define (test-make-point)
   (let ((expected (cons 1 1)))
     (assert (equal? (make-point 1 1) expected) "make-point")))
@@ -128,10 +139,11 @@
   (test-midpoint-segment)
   (show-test-results))
 
-
+;; ====== MAIN PROGRAM ======
 (define (main)
   (run-tests)
-  ;; TODO
+  (print-points-demo)
+  (print-segments-demo)
   (exit 0))
 
 
