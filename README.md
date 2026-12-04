@@ -3,4 +3,4 @@ Contents of me working through The Structure and Interpretation of Computer
 Programs.
 
 ### Current Progress:
-Ch2, p.107
+Ch2, p.121
