@@ -17,6 +17,7 @@
 (define PROJ_ROOT "/home/pcduss/Documents/education/computer_science/books/my-SICP/")
 (load (string-append PROJ_ROOT "lib/pcduss-test.scm"))
 
+
 ;; ====== PROCEDURES ======
 (define (make-point x y)
   (cons x y))
@@ -55,14 +56,39 @@
   (average-point (start-segment segment) (end-segment segment)))
 
 
+(define (display-point point)
+  (display "(")
+  (display (x-point point))
+  (display ", ")
+  (display (y-point point))
+  (display ")"))
+
+
+(define (display-segment segment)
+  (display "[")
+  (display-point (start-segment segment))
+  (display ", ")
+  (display-point (end-segment segment))
+  (display "]"))
+
+
 (define (print-points-demo)
-  ;; TODO
-  #f)
+  (let ((point1 (make-point -2 1))
+        (point2 (make-point 4 5)))
+    (display-point point1) (newline)
+    (display-point point2) (newline)))
 
 
 (define (print-segments-demo)
-  ;; TODO
-  #f)
+  (let* ((point1 (make-point -2 1))
+         (point2 (make-point 4 5))
+         (point3 (make-point -2 5))
+         (point4 (make-point 4 1))
+         (segment1 (make-segment point1 point2))
+         (segment2 (make-segment point3 point4)))
+    (display-segment segment1) (newline)
+    (display-segment segment2) (newline)))
+
 
 ;; ====== TESTS ======
 (define (test-make-point)
@@ -138,6 +164,7 @@
   (test-average-point)
   (test-midpoint-segment)
   (show-test-results))
+
 
 ;; ====== MAIN PROGRAM ======
 (define (main)

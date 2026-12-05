@@ -44,5 +44,9 @@
                                                  id-string "> has failed to "
                                                  "pass.\n")))
                                pcduss-test::failed-asserts)))
-    (cond ((no-test-failures?) #t)
-          (else (display-failed-tests) #f))))
+    (cond ((no-test-failures?)
+           (display "All tests passed.\n")
+           #t)
+          (else
+           (display-failed-tests)
+           #f))))
