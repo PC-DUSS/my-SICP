@@ -18,6 +18,16 @@
 
 
 ;; ====== PROCEDURES ======
+(define (is-main?)
+  ;; Assumes we are launching the program with:
+  ;;     "mit-scheme --quiet --load <filename>"
+  (let ((filename "ex2_3.scm")
+        (alt-filename "./ex2_3.scm")
+        (loaded-file (car (cdr (cdr (cdr (command-line)))))))
+    (or (equal? loaded-file filename)
+        (equal? loaded-file alt-filename))))
+
+
 (define (average a b)
   (/ (+ a b) 2))
 
@@ -28,7 +38,7 @@
 
 (define (sqrt radicand)
   (define (guess-good? guess radicand)
-    (< (abs (- (* guess guess) radicand)) 0.001))  
+    (< (abs (- (* guess guess) radicand)) 0.001))
   (define (better-guess guess radicand)
     (average guess (/ radicand guess)))
   (define (sqrt-iter guess radicand)
@@ -107,7 +117,7 @@
 
 (define (alt1-rectangle-height alt-rectangle)
   ;; For the four-corner variant.
-  (let ((p2 (car (cdr (cdr rectangle)))))
+  (let ((p2 (car (cdr (cdr rectangle))))
         (p3 (car (cdr (cdr (cdr rectangle))))))
     (segment-length (make-segment p2 p3))))
 
@@ -176,18 +186,71 @@
   (display "]"))
 
 
-(define (print-points-demo)
+(define (display-alt1-rectangle rectangle)
+  (let ((p1 (car (cdr rectangle)))
+        (p2 (car (cdr (cdr rectangle))))
+        (p3 (car (cdr (cdr (cdr rectangle)))))
+        (p4 (cdr (cdr (cdr (cdr rectangle))))))
+    (display "{") (display-point p1) (display ", ")
+    (display-point p2) (display ", ")
+    (display-point p3) (display ", ")
+    (display-point p4) (display "}")))
+
+
+(define (display-alt2-rectangle rectangle)
+  (let* ((seg1 (car (cdr rectangle)))
+	 (seg2 (car (cdr (cdr rectangle))))
+	 (seg3 (car (cdr (cdr (cdr rectangle)))))
+	 (seg4 (cdr (cdr (cdr (cdr rectangle))))))
+    (display "{") (display-segment seg1) (display ", ")
+    (display-segment seg2) (display ", ")
+    (display-segment seg3) (display ", ")
+    (display-segment seg4) (display "}")))
+
+
+(define (display-alt3-rectangle rectangle)
+  (let ((p0 (car (cdr rectangle)))
+        (width-vector (car (cdr (cdr rectangle))))
+	(height-vector (car (cdr (cdr (cdr rectangle)))))
+	(angle (cdr (cdr (cdr (cdr rectangle))))))
+    (display "{") (display-point p0) (display ", ")
+    (display width-vector) (display ", ")
+    (display height-vector) (display ", ")
+    (display angle) (display "deg}")))
+
+
+(define (display-rectangle rectangle)
+  (let ((variant (car rectangle)))
+    (cond ((= variant 1) (display-alt1-rectangle rectangle))
+          ((= variant 2) (display-alt2-rectangle rectangle))
+          ((= variant 3) (display-alt3-rectangle rectangle)))))
+
+
+(define (points-demo)
   (display-point (make-point -2 1)) (newline)
   (display-point (make-point 4 5)) (newline))
 
 
-(define (print-segments-demo)
+(define (segments-demo)
   (let ((point1 (make-point -2 1))
         (point2 (make-point 4 5))
         (point3 (make-point -2 5))
         (point4 (make-point 4 1)))
     (display-segment (make-segment point1 point2)) (newline)
     (display-segment (make-segment point3 point4)) (newline)))
+
+
+(define (rectangle-demo)
+  (let* ((p1 (make-point 0 2)) (p2 (make-point 6 2))
+         (p3 (make-point 6 0)) (p4 (make-point 0 0))
+         (seg1 (make-segment p1 p2)) (seg2 (make-segment p2 p3))
+         (seg3 (make-segment p3 p4)) (seg4 (make-segment p4 p1))
+         (rect1 (make-rectangle 1 (list p1 p2 p3 p4)))
+	 (rect2 (make-rectangle 2 (list seg1 seg2 seg3 seg4)))
+	 (rect3 (make-rectangle 3 (list p1 6 2 0))))
+    (display-rectangle rect1) (newline)
+    (display-rectangle rect2) (newline)
+    (display-rectangle rect3) (newline)))
 
 
 ;; ====== TESTS ======
@@ -253,6 +316,23 @@
     (assert (equal? (midpoint-segment segment) expected) "midpoint-segment")))
 
 
+(define (test-rectangle)
+  (let* ((p1 (make-point 0 2)) (p2 (make-point 6 2))
+         (p3 (make-point 6 0)) (p4 (make-point 0 0))
+         (seg1 (make-segment p1 p2)) (seg2 (make-segment p2 p3))
+         (seg3 (make-segment p3 p4)) (seg4 (make-segment p4 p1))
+         (w-vector 6) (h-vector 2) (angle 0)
+         (rect1 (make-rectangle 1 (list p1 p2 p3 p4)))
+         (rect2 (make-rectangle 2 (list seg1 seg2 seg3 seg4)))
+         (rect3 (make-rectangle 3 (list p1 w-vector h-vector angle)))
+         (expected1 (cons 1 (cons p1 (cons p2 (cons p3 p4)))))
+         (expected2 (cons 2 (cons seg1 (cons seg2 (cons seg3 seg4)))))
+         (expected3 (cons 3 (cons p1 (cons w-vector (cons h-vector angle))))))
+    (assert (equal? rect1 expected1) "test-rectangle1")
+    (assert (equal? rect2 expected2) "test-rectangle2")
+    (assert (equal? rect3 expected3) "test-rectangle3")))
+
+
 (define (run-tests)
   (test-make-point)
   (test-x-point)
@@ -263,15 +343,17 @@
   (test-average)
   (test-average-point)
   (test-midpoint-segment)
+  (test-rectangle)
   (show-test-results))
 
 
 ;; ====== MAIN PROGRAM ======
 (define (main)
   (run-tests)
-  (print-points-demo)
-  (print-segments-demo)
+  (points-demo)
+  (segments-demo)
+  (rectangle-demo)
   (exit 0))
 
 
-(main)
+(if (is-main?) (main))
