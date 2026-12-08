@@ -35,7 +35,7 @@
   ;; lambda-calculus as n-times the application of the function f over itself
   ;; from some starting input x. x is equivalent to 0, f(x) is equivalent to 1,
   ;; f(f(x)) is equivalent to two, etc.
-  
+
   ;; (lambda (f) (lambda (x) x))
   (display zero) (newline)
   (display "0 = (lambda (f) (lambda (x) x))") (newline)
@@ -57,4 +57,3 @@
 
 
 (main)
-
