@@ -14,31 +14,47 @@
 
 
 (define (add-1 n)
-  (lambda (f) (f ((n f) x))))
+  (lambda (f) (lambda (x) (f ((n f) x)))))
 
 
 (define (add-2 n)
-  (lambda (f) (f (((lambda (f) (f (((lambda (f) (lambda (x) x)) f) x))) f) x))))
+  (lambda (f) (lambda (x) (f (f ((n f) x))))))
 
 
 (define (main)
+  ;; HOWTO:
+  ;; In the formula, we find expressions of the form "apply a function
+  ;; that takes f and returns a function that takes x and returns x, and give it
+  ;; f as argument", which simplifies the outermost function and we can simply
+  ;; replace it by its return value, which is "a function that takes x and
+  ;; returns x". This returned function is then applied and passed the argument
+  ;; x, which means that it can be now itself be simplified to its return value,
+  ;; which is x. This, of course, is with a starting value of zero. With a
+  ;; different starting value, the simplified expression would assuredly be
+  ;; different. We see that any natural number n can be written in
+  ;; lambda-calculus as n-times the application of the function f over itself
+  ;; from some starting input x. x is equivalent to 0, f(x) is equivalent to 1,
+  ;; f(f(x)) is equivalent to two, etc.
+  
+  ;; (lambda (f) (lambda (x) x))
   (display zero) (newline)
+  (display "0 = (lambda (f) (lambda (x) x))") (newline)
+
+  ;; (lambda (f) (lambda (x) (f ((zero f) x))))
+  ;; (lambda (f) (lambda (x) (f (((lambda (f) (lambda (x) x)) f) x))))
+  ;; (lambda (f) (lambda (x) (f ((lambda (x) x) x))))
+  ;; (lambda (f) (lambda (x) (f x)))
   (display (add-1 zero)) (newline)
+  (display "0 + 1 = (lambda (f) (lambda (x) (f x)))") (newline)
+
+  ;; (lambda (f) (lambda (x) (f (f ((zero f) x)))))
+  ;; (lambda (f) (lambda (x) (f (f (((lambda (f) (lambda (x) x)) f) x)))))
+  ;; (lambda (f) (lambda (x) (f (f ((lambda (x) x) x)))))
+  ;; (lambda (f) (lambda (x) (f (f x))))
   (display (add-2 zero)) (newline)
+  (display "0 + 2 = (lambda (f) (lambda (x) (f (f x))))") (newline)
   (exit 0))
 
 
 (main)
 
-
-;; Let's examine what using these procedures would look like under the
-;; substitution model.
-;;
-;; (add-1 zero)
-;; (add-1 (lambda (f) (lambda (x) x)))
-;; (lambda (f) (f ((lambda (f) (lambda (x) x)) x)))  ;; WTF is that. Can it be simplified? TODO
-;;
-;; I am guessing that add-2 would just put the body of add-1 nested inside
-;; itself at the location where 'n' is located. Why? Because add-2 is simply
-;; applying add-1 to its own result, a.k.a. applying add-1 twice, as in
-;; (add-1 (add-1 n)). TODO it seems the point is to simplify the expression.
