@@ -242,8 +242,7 @@
            (make-interval (* upper-x lower-y) (* lower-x upper-y)))
 
           ((or (and (neg? lower-x) (neg?  upper-x) (neg? lower-y) (pos? upper-y))
-               (and (neg? lower-x) (zero? upper-x) (neg? lower-y) (pos? upper-y))
-               )
+               (and (neg? lower-x) (zero? upper-x) (neg? lower-y) (pos? upper-y)))
            (make-interval (* lower-x upper-y) (* lower-x lower-y)))
 
           ((and (neg? lower-x) (neg?  upper-x) (pos? lower-y) (pos? upper-y))
