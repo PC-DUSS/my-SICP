@@ -352,8 +352,70 @@
     (assert (equal? (new-mul-interval i36-1 i36-2) (mul-interval i36-1 i36-2)) "pos pos pos pos")))
 
 
+(define (make-center-width c w)
+  (make-interval (- c w) (+ c w)))
+
+
+(define (center itvl)
+  (/ (+ (lower-bound itvl) (upper-bound itvl)) 2))
+
+
+(define (width itvl)
+  ;; Thi procedure returns the nominal value of the tolerance, which is not
+  ;; really the width of the interval...
+  (/ (- (upper-bound itvl) (lower-bound itvl)) 2))
+
+
+(define (make-center-percent c percent-tolerance)
+  ;; Ex2.12
+  (let* ((std-error (* c (/ percent-tolerance 100)))
+         (lower (- c std-error))
+         (upper (+ c std-error)))
+    (make-interval lower upper)))
+
+
+(define (test-make-center-percent)
+  (assert (equal? (make-center-percent 10 50) (make-interval 5 15))
+          "make-center-percent"))
+
+
+(define (tolerance-ratio itvl)
+  (/ (width itvl) (center itvl)))
+
+
+(define (percent-tolerance itvl)
+  (* 100.0 (tolerance-ratio itvl)))
+
+
+(define (mul-tolerance itvl1 itvl2)
+  ;; Ex2.13
+  (+ (percent-tolerance itvl1) (percent-tolerance itvl2)))
+
+
+(define (test-mul-tolerance)
+  (let* ((itvl1 (make-center-percent 100 5))
+         (itvl2 (make-center-percent 200 7))
+         (normal-tol (mul-tolerance itvl1 itvl2))
+         (heuristic-tol (percent-tolerance (mul-interval itvl1 itvl2))))
+    (assert (= (round normal-tol) (round heuristic-tol)) "mul-tolerance")))
+
+
+(define one (make-interval 1 1))
+
+
+(define (parallel-resistance r1 r2)
+  (div-interval one (sum-interval (div-interval one r1) (div-interval one r2))))
+
+
+(define (parallel-resistance-alt r1 r2)
+  ;; TODO Ex2.14
+  (div-interval (mul-interval r1 r2) (sum-interval r1 r2)))
+
+
 (define (do-tests)
   (test-new-mul-interval)
+  (test-make-center-percent)
+  (test-mul-tolerance)
   (show-test-results))
 
 
