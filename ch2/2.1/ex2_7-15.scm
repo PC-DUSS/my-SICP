@@ -8,6 +8,7 @@
 ;; Code:
 (define INCLUDE_PATH "/home/pcduss/.local/lib/scheme/")
 (load (string-append INCLUDE_PATH "pcduss-testlib.scm"))
+(load (string-append INCLUDE_PATH "pcduss-stdlib.scm"))
 
 
 (define (make-interval a b) (cons a b))
@@ -223,7 +224,7 @@
 
     (cond ((and (neg? lower-x) (neg? upper-x) (neg? lower-y) (neg? upper-y))
            (make-interval (* upper-x upper-y) (* lower-x lower-y)))
-          
+
           ((or (and (neg? lower-x) (zero? upper-x) (neg? lower-y) (neg?  upper-y))
                (and (neg? lower-x) (neg?  upper-x) (neg? lower-y) (zero? upper-y))
                (and (neg? lower-x) (zero? upper-x) (neg? lower-y) (zero? upper-y)))
@@ -247,7 +248,7 @@
 
           ((and (neg? lower-x) (neg?  upper-x) (pos? lower-y) (pos? upper-y))
            (make-interval (* lower-x upper-y) (* upper-x lower-y)))
-          
+
           ((and (neg? lower-x) (pos? upper-x) (neg? lower-y) (pos? upper-y))
            (make-interval (min (* lower-x upper-y) (* upper-x lower-y)) (max (* lower-x lower-y) (* upper-x upper-y))))
 
@@ -403,19 +404,61 @@
 (define one (make-interval 1 1))
 
 
-(define (parallel-resistance r1 r2)
-  (div-interval one (sum-interval (div-interval one r1) (div-interval one r2))))
+(define (par1 r1 r2)
+  (div-interval (mul-interval r1 r2)
+                (add-interval r1 r2)))
+
+(define (par2 r1 r2)
+  (let ((one (make-interval 1 1)))
+    (div-interval
+     one (add-interval (div-interval one r1)
+                       (div-interval one r2)))))
 
 
-(define (parallel-resistance-alt r1 r2)
-  ;; TODO Ex2.14
-  (div-interval (mul-interval r1 r2) (sum-interval r1 r2)))
+(define (test-parallel-resistances)
+  ;; Ex2.14
+  (let* ((r1 (make-center-percent 16 5))
+         (r2 (make-center-percent 12 10))
+         (rp1 (par1 r1 r2))
+         (rp2 (par2 r1 r2))
+         (r1-over-r1 (div-interval r1 r1))
+         (r1-over-r2 (div-interval r1 r2)))
+    (display "R1 = ") (display (round-decimals (center r1) 4)) (display "+- ")
+    (display (round-decimals (percent-tolerance r1) 4)) (display "% ohms")
+    (newline)
+    (display "R2 = ") (display (round-decimals (center r2) 4)) (display "+- ")
+    (display (round-decimals (percent-tolerance r2) 4)) (display "% ohms")
+    (newline)
+    (display "Method #1: Rp = ") (display (round-decimals (center rp1) 4))
+    (display "+- ") (display (round-decimals (percent-tolerance rp1) 4))
+    (display "% ohms")
+    (newline)
+    (display "Method #2: Rp = ") (display (round-decimals (center rp2) 4))
+    (display "+- ") (display (round-decimals (percent-tolerance rp2) 4))
+    (display "% ohms")
+    (newline)
+    (display "R1/R1 = ") (display (round-decimals (center r1-over-r1) 4))
+    (display "+- ") (display (round-decimals (percent-tolerance r1-over-r1) 4))
+    (display "%")
+    (newline)
+    (display "R1/R2 = ") (display (round-decimals (center r1-over-r2) 4))
+    (display "+- ") (display (round-decimals (percent-tolerance r1-over-r2) 4))
+    (display "%")
+    (newline)
+    ;; Ex2.15
+    ;; Based on the results from this procedure, we can see that par2 produces
+    ;; tighter bounds than par1. It is therefore more accurate than par1. Why?
+    ;; Because the more times you operate on an interval, the more the width
+    ;; compounds. par2 has a tighter result because it operates fewer times on
+    ;; intervals (here, we exluce the 'one' interval which has a width of zero).
+    ))
 
 
 (define (do-tests)
   (test-new-mul-interval)
   (test-make-center-percent)
   (test-mul-tolerance)
+  (test-parallel-resistances)
   (show-test-results))
 
 
@@ -466,4 +509,3 @@
 ;; [0, 0] * [2, 4]     => [0, 0]
 ;; [0, 5] * [2, 4]     => [0, upper-x * upper-y]
 ;; [1, 5] * [2, 4]     => [lower-x * lower-y, upper-x * upper-y]
-
